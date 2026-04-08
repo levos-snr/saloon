@@ -20,7 +20,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
     {{-- Image --}}
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm flex items-center justify-center p-12 min-h-80">
+    <div class="glass-panel flex items-center justify-center p-12 min-h-80">
         @if($item->Item_image && $item->Item_image !== 'default.jpg')
             <img src="{{ asset('storage/' . $item->Item_image) }}"
                  alt="{{ $item->Item_name }}"
@@ -49,7 +49,7 @@
 
         <div>
             <span class="font-['Cormorant_Garamond'] text-4xl font-semibold text-amber-700">
-                ₹{{ number_format($item->Item_price) }}
+                KSh {{ number_format($item->Item_price) }}
             </span>
         </div>
 

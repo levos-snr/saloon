@@ -5,7 +5,7 @@
 
 <div class="flex items-center justify-between mb-8">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin</p>
+        <p class="subtle-label mb-1">Admin</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Services</h1>
     </div>
     <div class="flex items-center gap-3">
@@ -40,8 +40,8 @@
     @endif
 </form>
 
-<div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
-    <div class="overflow-x-auto">
+<div class="glass-panel overflow-hidden">
+    <div class="overflow-x-auto rounded-2xl">
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-stone-100 bg-stone-50/60">
@@ -58,7 +58,7 @@
                     <td class="px-6 py-4 font-medium text-stone-800">{{ $service->ser_cat_name }}</td>
                     <td class="px-6 py-4 text-stone-500">{{ $service->serviceCategory->Cat_name ?? '—' }}</td>
                     <td class="px-6 py-4">
-                        <span class="font-['Cormorant_Garamond'] text-lg font-semibold text-stone-800">₹{{ number_format($service->ser_cat_price) }}</span>
+                        <span class="font-['Cormorant_Garamond'] text-lg font-semibold text-stone-800">KSh {{ number_format($service->ser_cat_price) }}</span>
                     </td>
                     <td class="px-6 py-4">
                         @if($service->status)

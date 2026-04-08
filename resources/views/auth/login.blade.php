@@ -3,48 +3,56 @@
 @section('title', 'Login - Salon Management')
 
 @section('content')
-<div class="min-h-[60vh] flex items-center justify-center">
-    <div class="w-full max-w-md">
-        <div class="text-center mb-8">
-            <p class="text-xs tracking-[0.3em] text-amber-600 uppercase mb-2">Welcome Back</p>
-            <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Sign In</h1>
-        </div>
+<div class="mx-auto flex min-h-[60vh] max-w-5xl items-center justify-center">
+    <div class="grid w-full gap-6 lg:grid-cols-2">
+        <section class="glass-panel p-8 sm:p-10">
+            <p class="subtle-label mb-3">Welcome back</p>
+            <h1 class="font-['Cormorant_Garamond'] text-5xl font-semibold text-slate-900">Sign In</h1>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                Access your dashboard to manage appointments, teams, services, and client experiences.
+            </p>
+            <ul class="mt-6 space-y-2 text-sm text-slate-600">
+                <li>- Role-based access and actions</li>
+                <li>- Responsive admin, staff, and customer panels</li>
+                <li>- Fast booking and billing workflows</li>
+            </ul>
+        </section>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-stone-100 p-8">
+        <div class="glass-panel-strong p-8">
             <form method="POST" action="{{ route('login.submit') }}" class="space-y-5">
                 @csrf
 
                 <div>
-                    <label for="email" class="block text-xs font-medium uppercase tracking-widest text-stone-500 mb-2">Email</label>
+                    <label for="email" class="subtle-label mb-2 block">Email</label>
                     <input type="email"
                         id="email" name="email"
                         value="{{ old('email') }}"
                         required
-                        class="w-full px-4 py-3 rounded-lg border border-stone-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none text-sm transition-colors @error('email') border-red-400 @enderror">
+                        class="w-full rounded-xl border border-white/70 bg-white/70 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 @error('email') border-red-400 @enderror">
                     @error('email')
                         <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="password" class="block text-xs font-medium uppercase tracking-widest text-stone-500 mb-2">Password</label>
+                    <label for="password" class="subtle-label mb-2 block">Password</label>
                     <input type="password"
                         id="password" name="password"
                         required
-                        class="w-full px-4 py-3 rounded-lg border border-stone-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none text-sm transition-colors @error('password') border-red-400 @enderror">
+                        class="w-full rounded-xl border border-white/70 bg-white/70 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 @error('password') border-red-400 @enderror">
                     @error('password')
                         <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <button type="submit" class="w-full bg-stone-900 hover:bg-stone-800 text-white py-3 rounded-lg text-sm font-medium tracking-wide transition-colors mt-2">
+                <button type="submit" class="primary-btn mt-2 w-full">
                     Sign In
                 </button>
             </form>
 
-            <p class="text-center text-sm text-stone-400 mt-6">
+            <p class="mt-6 text-center text-sm text-slate-600">
                 Don't have an account?
-                <a href="{{ route('register') }}" class="text-amber-600 hover:text-amber-700 font-medium transition-colors">Register here</a>
+                <a href="{{ route('register') }}" class="font-medium text-slate-900 hover:underline">Register here</a>
             </p>
         </div>
     </div>

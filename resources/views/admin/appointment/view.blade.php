@@ -5,7 +5,7 @@
 
 <div class="flex items-center justify-between mb-8">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin</p>
+        <p class="subtle-label mb-1">Admin</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Appointments</h1>
     </div>
     <span class="text-xs text-stone-400 bg-stone-100 px-3 py-1.5 rounded-lg">{{ $appointments->total() }} total</span>
@@ -49,11 +49,11 @@ $statusMap = [
 ];
 @endphp
 
-<div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+<div class="glass-panel overflow-hidden">
     @if($appointments->isEmpty())
         <div class="px-8 py-20 text-center"><p class="text-stone-400 text-sm">No appointments found.</p></div>
     @else
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto rounded-2xl">
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-stone-100 bg-stone-50/60">

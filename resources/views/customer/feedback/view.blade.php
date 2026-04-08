@@ -5,7 +5,7 @@
 
 <div class="mb-8 flex items-center justify-between">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Feedback</p>
+        <p class="subtle-label mb-1">Feedback</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">My Feedback</h1>
     </div>
     <a href="{{ route('customer.feedback.create') }}"
@@ -22,7 +22,7 @@
 @endif
 
 @if($feedback->isEmpty())
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm px-8 py-20 text-center">
+    <div class="glass-panel px-8 py-20 text-center">
         <svg class="w-12 h-12 text-stone-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
         </svg>
@@ -35,7 +35,7 @@
 @else
     <div class="space-y-4">
         @foreach($feedback as $fb)
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-6">
+        <div class="glass-panel p-6">
             <div class="flex items-start justify-between gap-4">
                 <div class="flex-1">
                     <p class="text-stone-700 text-sm leading-relaxed">{{ $fb->Feed_msg }}</p>

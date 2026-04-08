@@ -10,7 +10,7 @@
         </svg>
     </a>
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin › Customers</p>
+        <p class="subtle-label mb-1">Admin › Customers</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">{{ $customer->F_name }} {{ $customer->L_name }}</h1>
     </div>
 </div>
@@ -23,7 +23,7 @@
 
     {{-- Profile Card --}}
     <div class="space-y-4">
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 text-center">
+        <div class="glass-panel p-6 text-center">
             <div class="w-20 h-20 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4 ring-4 ring-amber-50">
                 <span class="font-['Cormorant_Garamond'] text-3xl font-semibold text-amber-700">
                     {{ strtoupper(substr($customer->F_name, 0, 1)) }}
@@ -45,17 +45,17 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-            <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-center">
+            <div class="glass-panel p-4 text-center">
                 <p class="font-['Cormorant_Garamond'] text-3xl font-semibold text-amber-700">{{ $appointmentCount }}</p>
                 <p class="text-xs text-stone-400 mt-1">Appointments</p>
             </div>
-            <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-center">
-                <p class="font-['Cormorant_Garamond'] text-2xl font-semibold text-emerald-700">₹{{ number_format($totalSpent) }}</p>
+            <div class="glass-panel p-4 text-center">
+                <p class="font-['Cormorant_Garamond'] text-2xl font-semibold text-emerald-700">KSh {{ number_format($totalSpent) }}</p>
                 <p class="text-xs text-stone-400 mt-1">Total Spent</p>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-5 space-y-2">
+        <div class="glass-panel p-5 space-y-2">
             <form method="POST" action="{{ route('admin.customers.toggle', $customer->Reg_id) }}">
                 @csrf
                 <button class="w-full text-sm font-medium py-2.5 rounded-xl border transition-colors
@@ -77,7 +77,7 @@
 
     {{-- Details --}}
     <div class="lg:col-span-2 space-y-4">
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+        <div class="glass-panel overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-100">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Personal Information</h3>
             </div>
@@ -100,7 +100,7 @@
 
         {{-- Recent Appointments --}}
         @if($customer->appointments->count())
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+        <div class="glass-panel overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-100">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Recent Appointments</h3>
             </div>

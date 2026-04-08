@@ -10,7 +10,7 @@
         </svg>
     </a>
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin › Staff</p>
+        <p class="subtle-label mb-1">Admin › Staff</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Add Staff Member</h1>
     </div>
 </div>
@@ -28,7 +28,7 @@
         @endif
 
         {{-- Personal --}}
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+        <div class="glass-panel overflow-hidden">
             <div class="px-8 py-5 border-b border-stone-100">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Personal Information</h3>
             </div>
@@ -113,7 +113,7 @@
         </div>
 
         {{-- Professional --}}
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+        <div class="glass-panel overflow-hidden">
             <div class="px-8 py-5 border-b border-stone-100">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Professional Details</h3>
             </div>

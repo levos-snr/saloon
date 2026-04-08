@@ -4,11 +4,11 @@
 @section('content')
 
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Finance</p>
+    <p class="subtle-label mb-1">Finance</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">My Bills</h1>
 </div>
 
-<div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+<div class="glass-panel overflow-hidden">
     @if($bills->isEmpty())
         <div class="px-8 py-20 text-center">
             <svg class="w-12 h-12 text-stone-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -17,7 +17,7 @@
             <p class="text-stone-400 text-sm">No bills found.</p>
         </div>
     @else
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto rounded-2xl">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-stone-100 bg-stone-50/60">
@@ -36,7 +36,7 @@
                         <td class="px-6 py-4 text-stone-500">{{ \Carbon\Carbon::parse($bill->Date)->format('d M Y') }}</td>
                         <td class="px-6 py-4">
                             <span class="font-['Cormorant_Garamond'] text-lg font-semibold text-stone-800">
-                                ₹{{ number_format($bill->Total_amount) }}
+                                KSh {{ number_format($bill->Total_amount) }}
                             </span>
                         </td>
                         <td class="px-6 py-4">

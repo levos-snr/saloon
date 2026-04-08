@@ -5,7 +5,7 @@
 
 <div class="flex items-center justify-between mb-8">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin</p>
+        <p class="subtle-label mb-1">Admin</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Purchases</h1>
     </div>
     <a href="{{ route('admin.bills.view') }}"
@@ -30,11 +30,11 @@
     @endif
 </form>
 
-<div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+<div class="glass-panel overflow-hidden">
     @if($purchases->isEmpty())
         <div class="px-8 py-20 text-center"><p class="text-stone-400 text-sm">No purchases found.</p></div>
     @else
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto rounded-2xl">
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-stone-100 bg-stone-50/60">
@@ -59,7 +59,7 @@
                     <td class="px-6 py-4 text-stone-600">{{ $purchase->Quantity }}</td>
                     <td class="px-6 py-4 text-stone-500">{{ \Carbon\Carbon::parse($purchase->Date)->format('d M Y') }}</td>
                     <td class="px-6 py-4">
-                        <span class="font-['Cormorant_Garamond'] text-lg font-semibold text-stone-800">₹{{ number_format($purchase->Total) }}</span>
+                        <span class="font-['Cormorant_Garamond'] text-lg font-semibold text-stone-800">KSh {{ number_format($purchase->Total) }}</span>
                     </td>
                     <td class="px-6 py-4">
                         @if($purchase->Status)

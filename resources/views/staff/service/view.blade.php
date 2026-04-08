@@ -4,7 +4,7 @@
 @section('content')
 
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Services</p>
+    <p class="subtle-label mb-1">Services</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Services Catalogue</h1>
 </div>
 
@@ -49,7 +49,7 @@
                     <span class="text-sm text-stone-700">{{ $sub->ser_cat_name }}</span>
                 </div>
                 <span class="font-['Cormorant_Garamond'] text-lg font-semibold text-stone-800">
-                    ₹{{ number_format($sub->ser_cat_price) }}
+                    KSh {{ number_format($sub->ser_cat_price) }}
                 </span>
             </div>
             @endforeach
@@ -61,7 +61,7 @@
         @endif
     </div>
     @empty
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm px-8 py-20 text-center">
+    <div class="glass-panel px-8 py-20 text-center">
         <p class="text-stone-400 text-sm">No services available.</p>
     </div>
     @endforelse

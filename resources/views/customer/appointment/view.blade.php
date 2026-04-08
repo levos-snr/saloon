@@ -5,7 +5,7 @@
 
 <div class="mb-8 flex items-center justify-between">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Schedule</p>
+        <p class="subtle-label mb-1">Schedule</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">My Appointments</h1>
     </div>
     <a href="{{ route('customer.appointments.create') }}"
@@ -31,7 +31,7 @@
     ];
 @endphp
 
-<div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+<div class="glass-panel overflow-hidden">
     @if($appointments->isEmpty())
         <div class="px-8 py-16 text-center">
             <svg class="w-12 h-12 text-stone-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,7 +44,7 @@
             </a>
         </div>
     @else
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto rounded-2xl">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-stone-100 bg-stone-50/60">

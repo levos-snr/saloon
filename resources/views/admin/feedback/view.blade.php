@@ -4,7 +4,7 @@
 @section('content')
 
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin</p>
+    <p class="subtle-label mb-1">Admin</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Feedback</h1>
 </div>
 
@@ -25,13 +25,13 @@
 </form>
 
 @if($feedback->isEmpty())
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm px-8 py-20 text-center">
+    <div class="glass-panel px-8 py-20 text-center">
         <p class="text-stone-400 text-sm">No feedback found.</p>
     </div>
 @else
     <div class="space-y-4">
         @foreach($feedback as $fb)
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-6">
+        <div class="glass-panel p-6">
             <div class="flex items-start justify-between gap-4">
                 <div class="flex items-start gap-4 flex-1 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center flex-shrink-0">

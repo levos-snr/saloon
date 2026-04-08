@@ -5,7 +5,7 @@
 
 <div class="flex items-center justify-between mb-8">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin › Inventory</p>
+        <p class="subtle-label mb-1">Admin › Inventory</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Item Categories</h1>
     </div>
     <a href="{{ route('admin.item-categories.add') }}"
@@ -21,8 +21,8 @@
     <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-5 py-3 rounded-xl">{{ session('success') }}</div>
 @endif
 
-<div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
-    <div class="overflow-x-auto">
+<div class="glass-panel overflow-hidden">
+    <div class="overflow-x-auto rounded-2xl">
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-stone-100 bg-stone-50/60">

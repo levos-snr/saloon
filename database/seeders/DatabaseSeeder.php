@@ -21,16 +21,25 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Seed Districts
+        // Seed Kenyan counties (stored in tbl_district for compatibility)
         $districts = [
-            'Kasarkode', 'Kannur', 'Wayanad', 'Kozhikode', 'Malappuram',
-            'Palakkad', 'Thrissur', 'Eranakulam', 'Idukki', 'Kottayam',
-            'Alappuzha', 'Pathanamthitta', 'Kollam', 'Thiruvanathapuram'
+            'Mombasa', 'Kwale', 'Kilifi', 'Tana River', 'Lamu', 'Taita Taveta',
+            'Garissa', 'Wajir', 'Mandera', 'Marsabit', 'Isiolo', 'Meru',
+            'Tharaka-Nithi', 'Embu', 'Kitui', 'Machakos', 'Makueni', 'Nyandarua',
+            'Nyeri', 'Kirinyaga', 'Murang\'a', 'Kiambu', 'Turkana', 'West Pokot',
+            'Samburu', 'Trans Nzoia', 'Uasin Gishu', 'Elgeyo-Marakwet', 'Nandi',
+            'Baringo', 'Laikipia', 'Nakuru', 'Narok', 'Kajiado', 'Kericho',
+            'Bomet', 'Kakamega', 'Vihiga', 'Bungoma', 'Busia', 'Siaya', 'Kisumu',
+            'Homa Bay', 'Migori', 'Kisii', 'Nyamira', 'Nairobi'
         ];
 
         foreach ($districts as $district) {
             District::firstOrCreate(['Dis_name' => $district]);
         }
+
+        $nairobiId = District::where('Dis_name', 'Nairobi')->value('Dis_id');
+        $kiambuId = District::where('Dis_name', 'Kiambu')->value('Dis_id');
+        $nakuruId = District::where('Dis_name', 'Nakuru')->value('Dis_id');
 
         // Seed Admin User
         $admin = User::firstOrCreate(
@@ -40,8 +49,8 @@ class DatabaseSeeder extends Seeder
                 'L_name' => 'User',
                 'Gender' => 'Male',
                 'House_name' => 'Admin Building',
-                'City' => 'City',
-                'Dis_id' => 1,
+                'City' => 'Nairobi',
+                'Dis_id' => $nairobiId,
                 'Mobile' => '9999999999',
                 'Image' => 'default.jpg',
                 'Status' => 1,
@@ -66,8 +75,8 @@ class DatabaseSeeder extends Seeder
                 'L_name' => 'Customer',
                 'Gender' => 'Female',
                 'House_name' => 'Customer Street',
-                'City' => 'City',
-                'Dis_id' => 2,
+                'City' => 'Kiambu Town',
+                'Dis_id' => $kiambuId,
                 'Mobile' => '8888888888',
                 'Image' => 'default.jpg',
                 'Status' => 1,
@@ -92,8 +101,8 @@ class DatabaseSeeder extends Seeder
                 'L_name' => 'Staff',
                 'Gender' => 'Female',
                 'House_name' => 'Staff Building',
-                'City' => 'City',
-                'Dis_id' => 3,
+                'City' => 'Nakuru Town',
+                'Dis_id' => $nakuruId,
                 'Mobile' => '7777777777',
                 'Image' => 'default.jpg',
                 'Status' => 1,

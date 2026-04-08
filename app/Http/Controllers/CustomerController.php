@@ -85,12 +85,35 @@ class CustomerController extends Controller
     public function bookAppointmentForm()
     {
         $categories = ServiceCategory::with('serviceSubcategories')->get();
+        $arPrefill = session('ar_booking_prefill');
  
         // Load staff users so the booking form can show a staff picker
         $staff = User::whereHas('loginCredentials', function ($q) {
             $q->where('Role_id', 2);
         })->get();
- 
+
+        if ($arPrefill && !old('service')) {
+            $prefillService = (int) ($arPrefill['service_subcategory_id'] ?? 0);
+            if ($prefillService > 0) {
+                $matchedCategory = null;
+                foreach ($categories as $category) {
+                    if ($category->serviceSubcategories->contains('ser_cat_id', $prefillService)) {
+                        $matchedCategory = $category->Cat_id;
+                        break;
+                    }
+                }
+
+                if ($matchedCategory) {
+                    session()->flashInput([
+                        'service_category' => $matchedCategory,
+                        'service' => $prefillService,
+                    ]);
+                }
+            }
+
+            session()->forget('ar_booking_prefill');
+        }
+
         return view('customer.appointment.create', compact('categories', 'staff'));
     }
 

@@ -5,7 +5,7 @@
 
 <div class="mb-8 flex items-center justify-between">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Account</p>
+        <p class="subtle-label mb-1">Account</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">My Profile</h1>
     </div>
     <a href="{{ route('customer.profile.edit') }}"
@@ -26,7 +26,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
     {{-- Avatar Card --}}
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-8 flex flex-col items-center text-center">
+    <div class="glass-panel p-8 flex flex-col items-center text-center">
         <div class="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center mb-4 ring-4 ring-amber-50">
             <span class="font-['Cormorant_Garamond'] text-4xl font-semibold text-amber-700">
                 {{ strtoupper(substr($user->F_name ?? 'U', 0, 1)) }}
@@ -53,7 +53,7 @@
     </div>
 
     {{-- Details Card --}}
-    <div class="lg:col-span-2 bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+    <div class="lg:col-span-2 glass-panel overflow-hidden">
         <div class="px-8 py-5 border-b border-stone-100">
             <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Personal Information</h3>
         </div>

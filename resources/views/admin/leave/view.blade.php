@@ -4,7 +4,7 @@
 @section('content')
 
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin</p>
+    <p class="subtle-label mb-1">Admin</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Leave Requests</h1>
 </div>
 
@@ -34,11 +34,11 @@ $styles = [
 ];
 @endphp
 
-<div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+<div class="glass-panel overflow-hidden">
     @if($leaves->isEmpty())
         <div class="px-8 py-20 text-center"><p class="text-stone-400 text-sm">No leave requests found.</p></div>
     @else
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto rounded-2xl">
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-stone-100 bg-stone-50/60">

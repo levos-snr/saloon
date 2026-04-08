@@ -80,4 +80,14 @@ class User extends Authenticatable
     {
         return $this->F_name . ' ' . $this->L_name;
     }
+
+    public function arConsultationsAsCustomer()
+    {
+        return $this->hasMany(ArConsultation::class, 'customer_reg_id', 'Reg_id');
+    }
+
+    public function arConsultationsAsStaff()
+    {
+        return $this->hasMany(ArConsultation::class, 'staff_reg_id', 'Reg_id');
+    }
 }

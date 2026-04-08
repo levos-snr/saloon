@@ -3,71 +3,43 @@
 @section('title', 'About - Salon Management')
 
 @section('content')
-<div class="max-w-3xl mx-auto">
-    <div class="mb-10">
-        <p class="text-xs tracking-[0.3em] text-amber-600 uppercase mb-2">Our Story</p>
-        <h1 class="font-['Cormorant_Garamond'] text-5xl font-semibold">About Us</h1>
+<section class="glass-panel-strong px-6 py-10 sm:px-10">
+    <p class="subtle-label mb-3">About Salon Management</p>
+    <h1 class="section-title">A premium operating core for modern salons</h1>
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600">
+        We combine refined client experiences with disciplined operations: bookings, services, inventory, billing, and role-based collaboration.
+    </p>
+</section>
+
+<section class="mt-8 grid gap-5 md:grid-cols-2">
+    <article class="glass-panel p-6">
+        <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold text-slate-900">Our Mission</h3>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600">Enable every salon to run like a luxury brand: calm on the surface, efficient behind the scenes, and consistently excellent for every client.</p>
+    </article>
+    <article class="glass-panel p-6">
+        <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold text-slate-900">What We Deliver</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-600">
+            <li>- Precision appointment management</li>
+            <li>- Structured staff workflows</li>
+            <li>- Transparent service and product billing</li>
+            <li>- Rich customer history and engagement</li>
+        </ul>
+    </article>
+</section>
+
+<section class="mt-8 glass-panel p-6 sm:p-8">
+    <h3 class="font-['Cormorant_Garamond'] text-3xl font-semibold text-slate-900">Services & Brand Promise</h3>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @foreach ([
+            'Hair artistry and treatment programs',
+            'Nail and spa rituals',
+            'Bridal and event experiences',
+            'Personalized skincare journeys',
+            'Premium beauty retail products',
+            'Professional feedback and support loop',
+        ] as $item)
+            <div class="rounded-2xl border border-white/70 bg-white/70 px-4 py-3 text-sm text-slate-700">{{ $item }}</div>
+        @endforeach
     </div>
-
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-10 space-y-8">
-        <section>
-            <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold mb-3 text-amber-700">Our Mission</h3>
-            <p class="text-stone-500 leading-relaxed">We are dedicated to providing a seamless online platform for salon management, connecting customers with professional beauty services and premium products.</p>
-        </section>
-
-        <hr class="border-stone-100">
-
-        <section>
-            <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold mb-4 text-amber-700">Our Services</h3>
-            <ul class="space-y-2">
-                @foreach ([
-                    ['Hair Treatments', 'Hair cuts, coloring, straightening, smoothening, and more'],
-                    ['Nail Treatments', 'Manicures, pedicures, gel polish, and nail art'],
-                    ['Bridal Services', 'Complete bridal packages with makeup, mehendi, and styling'],
-                    ['Spa Services', 'Relaxing body and full massage treatments'],
-                    ['Face Treatments', 'Facials, makeup, and skincare services'],
-                ] as [$title, $desc])
-                <li class="flex gap-3 items-start">
-                    <span class="mt-1 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-                    <span class="text-sm text-stone-600"><strong class="text-stone-800">{{ $title }}:</strong> {{ $desc }}</span>
-                </li>
-                @endforeach
-            </ul>
-        </section>
-
-        <hr class="border-stone-100">
-
-        <section>
-            <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold mb-3 text-amber-700">Our Products</h3>
-            <p class="text-stone-500 leading-relaxed">We offer high-quality beauty and salon products from top brands including Loreal, Lakme, Dove, Pantene, and more.</p>
-        </section>
-
-        <hr class="border-stone-100">
-
-        <section>
-            <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold mb-4 text-amber-700">Why Choose Us?</h3>
-            <ul class="space-y-2">
-                @foreach (['Professional and trained staff', 'Quality products and services', 'Convenient online booking system', 'Easy payment options', 'Customer support and feedback system'] as $reason)
-                <li class="flex gap-3 items-center">
-                    <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-sm text-stone-600">{{ $reason }}</span>
-                </li>
-                @endforeach
-            </ul>
-        </section>
-
-        <hr class="border-stone-100">
-
-        <section>
-            <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold mb-3 text-amber-700">Contact Us</h3>
-            <address class="not-italic text-sm text-stone-500 space-y-1">
-                <p>Email: <a href="mailto:info@salon.com" class="text-amber-600 hover:underline">info@salon.com</a></p>
-                <p>Phone: +1 234 567 8900</p>
-                <p>Address: 123 Beauty Street, Your City</p>
-            </address>
-        </section>
-    </div>
-</div>
+</section>
 @endsection

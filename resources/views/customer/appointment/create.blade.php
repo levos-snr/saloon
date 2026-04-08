@@ -4,12 +4,12 @@
 @section('content')
 
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Book</p>
+    <p class="subtle-label mb-1">Book</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">New Appointment</h1>
 </div>
 
 <div class="max-w-2xl">
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+    <div class="glass-panel overflow-hidden">
         <div class="px-8 py-5 border-b border-stone-100">
             <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Appointment Details</h3>
             <p class="text-xs text-stone-400 mt-1">Fill in the details below to book your appointment.</p>
@@ -51,9 +51,9 @@
                         @foreach($cat->serviceSubcategories as $sub)
                             <option value="{{ $sub->ser_cat_id }}"
                                     data-cat="{{ $cat->Cat_id }}"
-                                    data-price="₹{{ $sub->ser_cat_price }}"
+                                    data-price="KSh {{ $sub->ser_cat_price }}"
                                     {{ old('service') == $sub->ser_cat_id ? 'selected' : '' }}>
-                                {{ $sub->ser_cat_name }} — ₹{{ $sub->ser_cat_price }}
+                                {{ $sub->ser_cat_name }} — KSh {{ $sub->ser_cat_price }}
                             </option>
                         @endforeach
                     @endforeach

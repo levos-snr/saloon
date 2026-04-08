@@ -3,60 +3,54 @@
 @section('title', 'Home - Salon Management')
 
 @section('content')
-{{-- Hero --}}
-<section class="relative rounded-2xl overflow-hidden bg-stone-900 text-white mb-16" style="min-height: 420px;">
-    <div class="absolute inset-0 bg-gradient-to-br from-stone-900 via-stone-800 to-amber-950 opacity-90"></div>
-    <div class="relative z-10 flex flex-col justify-center h-full px-10 py-20">
-        <p class="text-xs tracking-[0.3em] text-amber-400 uppercase mb-4">Welcome to</p>
-        <h1 class="font-['Cormorant_Garamond'] text-5xl md:text-7xl font-semibold leading-tight mb-4">
-            Salon<br><span class="italic text-amber-300">Management</span>
-        </h1>
-        <p class="text-stone-400 text-lg mb-8 max-w-xl">Your premier destination for professional salon services — booking, products, and management in one place.</p>
-        <div class="flex flex-wrap gap-3">
-            @if (session('user_id'))
-                <a href="{{ route('dashboard') }}" class="inline-block bg-amber-600 hover:bg-amber-500 text-white px-8 py-3 rounded-lg text-sm font-medium transition-colors">
-                    Go to Dashboard
-                </a>
-            @else
-                <a href="{{ route('login') }}" class="inline-block bg-amber-600 hover:bg-amber-500 text-white px-8 py-3 rounded-lg text-sm font-medium transition-colors">
-                    Login
-                </a>
-                <a href="{{ route('register') }}" class="inline-block border border-stone-500 hover:border-amber-400 hover:text-amber-300 text-stone-300 px-8 py-3 rounded-lg text-sm font-medium transition-colors">
-                    Register
-                </a>
-            @endif
+<section class="glass-panel-strong relative overflow-hidden px-6 py-12 sm:px-10 sm:py-14 lg:px-14 lg:py-16">
+    <div class="absolute -right-24 top-4 h-60 w-60 rounded-full bg-violet-300/20 blur-3xl"></div>
+    <div class="absolute -left-24 bottom-0 h-56 w-56 rounded-full bg-cyan-300/20 blur-3xl"></div>
+    <div class="relative grid gap-8 lg:grid-cols-2 lg:items-center">
+        <div>
+            <p class="subtle-label mb-3">Luxury salon operating platform</p>
+            <h1 class="font-['Cormorant_Garamond'] text-5xl font-semibold leading-tight text-slate-900 sm:text-6xl lg:text-7xl">
+                Calm design.
+                <span class="block italic text-slate-700">Powerful operations.</span>
+            </h1>
+            <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                Deliver high-touch beauty experiences with modern booking, staff coordination, retail tracking, and customer engagement in one premium workspace.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+                @if (session('user_id'))
+                    <a href="{{ route('dashboard') }}" class="primary-btn">Go to Dashboard</a>
+                @else
+                    <a href="{{ route('register') }}" class="primary-btn">Create Account</a>
+                    <a href="{{ route('login') }}" class="secondary-btn">Sign In</a>
+                @endif
+            </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+            @foreach ([
+                ['label' => 'Client Satisfaction', 'value' => '98%'],
+                ['label' => 'Avg Booking Time', 'value' => '32 sec'],
+                ['label' => 'Service Programs', 'value' => '150+'],
+                ['label' => 'Product Portfolio', 'value' => '400+'],
+            ] as $kpi)
+                <div class="glass-panel px-5 py-4">
+                    <p class="subtle-label mb-2">{{ $kpi['label'] }}</p>
+                    <p class="font-['Cormorant_Garamond'] text-3xl font-semibold text-slate-900">{{ $kpi['value'] }}</p>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>
 
-{{-- Feature cards --}}
-<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="bg-white rounded-xl p-8 border border-stone-100 shadow-sm hover:shadow-md transition-shadow">
-        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-5">
-            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-            </svg>
-        </div>
-        <h5 class="font-['Cormorant_Garamond'] text-2xl font-semibold mb-2">Professional Services</h5>
-        <p class="text-stone-500 text-sm leading-relaxed">Book appointments with experienced staff for hair, nails, spa, and beauty treatments.</p>
-    </div>
-    <div class="bg-white rounded-xl p-8 border border-stone-100 shadow-sm hover:shadow-md transition-shadow">
-        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-5">
-            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-            </svg>
-        </div>
-        <h5 class="font-['Cormorant_Garamond'] text-2xl font-semibold mb-2">Quality Products</h5>
-        <p class="text-stone-500 text-sm leading-relaxed">Shop premium salon products from top brands to maintain your beauty routine at home.</p>
-    </div>
-    <div class="bg-white rounded-xl p-8 border border-stone-100 shadow-sm hover:shadow-md transition-shadow">
-        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-5">
-            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-            </svg>
-        </div>
-        <h5 class="font-['Cormorant_Garamond'] text-2xl font-semibold mb-2">Easy Management</h5>
-        <p class="text-stone-500 text-sm leading-relaxed">Manage appointments, purchases, and payments conveniently through our online platform.</p>
-    </div>
+<section class="mt-10 grid gap-5 md:grid-cols-3">
+    @foreach ([
+        ['title' => 'Premium Services', 'desc' => 'Curated service menus with staff-ready workflows for hair, spa, skin, and nails.'],
+        ['title' => 'Smart Commerce', 'desc' => 'Retail and service sales in one flow with full billing visibility and clean checkout journeys.'],
+        ['title' => 'Role Dashboards', 'desc' => 'Actionable dashboards for admins, staff, and customers with role-specific priorities.'],
+    ] as $feature)
+        <article class="glass-panel p-6">
+            <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold text-slate-900">{{ $feature['title'] }}</h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">{{ $feature['desc'] }}</p>
+        </article>
+    @endforeach
 </section>
 @endsection

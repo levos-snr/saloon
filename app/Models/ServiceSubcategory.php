@@ -16,4 +16,9 @@ class ServiceSubcategory extends Model
     {
         return $this->belongsTo(ServiceCategory::class, 'Cat_id', 'Cat_id');
     }
+
+    public function arConsultations()
+    {
+        return $this->hasMany(ArConsultation::class, 'service_subcategory_id', 'ser_cat_id');
+    }
 }

@@ -4,13 +4,13 @@
 
 @section('content')
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Store</p>
+    <p class="subtle-label mb-1">Store</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Shop Products</h1>
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
     @forelse($items as $item)
-    <div class="bg-white rounded-xl border border-stone-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col">
+    <div class="glass-panel overflow-hidden hover:shadow-md transition-shadow flex flex-col">
         {{-- Image --}}
         <div class="h-48 bg-stone-50 flex items-center justify-center border-b border-stone-100">
             @if($item->Item_image && $item->Item_image !== 'default.jpg')
@@ -30,7 +30,7 @@
             <p class="text-xs text-stone-400 mb-3">{{ $item->brand->Brand_name ?? 'N/A' }} · {{ $item->category->Item_Cat_name ?? 'N/A' }}</p>
 
             <div class="flex items-center justify-between mt-auto">
-                <span class="font-['Cormorant_Garamond'] text-2xl font-semibold text-stone-800">₹{{ $item->Item_price }}</span>
+                <span class="font-['Cormorant_Garamond'] text-2xl font-semibold text-stone-800">KSh {{ $item->Item_price }}</span>
                 @if($item->Item_stock > 0)
                     <span class="text-xs text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">{{ $item->Item_stock }} in stock</span>
                 @else

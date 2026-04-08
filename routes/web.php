@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\ArConsultationController;
 use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 
@@ -23,6 +24,11 @@ Route::get('/logout',    [AuthController::class, 'logout'])->name('logout');
 Route::get('/dashboard', [AuthController::class, 'dashboard'])
     ->middleware(AuthMiddleware::class)
     ->name('dashboard');
+
+Route::get('/media/{path}', [ArConsultationController::class, 'media'])
+    ->where('path', '.*')
+    ->middleware(AuthMiddleware::class)
+    ->name('media.show');
 
 // ─── Admin ────────────────────────────────────────────────────────────────────
 Route::middleware([AuthMiddleware::class, RoleMiddleware::class . ':0'])
@@ -146,6 +152,13 @@ Route::middleware([AuthMiddleware::class, RoleMiddleware::class . ':1'])
     Route::get('/feedback/{id}/edit',  [CustomerController::class, 'editFeedbackForm'])->name('feedback.edit');
     Route::put('/feedback/{id}',       [CustomerController::class, 'updateFeedback'])->name('feedback.update');
     Route::delete('/feedback/{id}',    [CustomerController::class, 'deleteFeedback'])->name('feedback.delete');
+
+    // AR Consultations
+    Route::get('/ar-consultations',                [ArConsultationController::class, 'customerIndex'])->name('ar.index');
+    Route::post('/ar-consultations',               [ArConsultationController::class, 'customerStore'])->name('ar.store');
+    Route::post('/ar-consultations/{id}/generate', [ArConsultationController::class, 'customerGenerate'])->middleware('throttle:5,1')->name('ar.generate');
+    Route::get('/ar-consultations/{id}/book',      [ArConsultationController::class, 'customerUseForBooking'])->name('ar.book');
+
 });
 
 // ─── Staff ────────────────────────────────────────────────────────────────────
@@ -177,4 +190,16 @@ Route::middleware([AuthMiddleware::class, RoleMiddleware::class . ':2'])
     Route::delete('/feedback/{id}',    [StaffController::class, 'deleteFeedback'])->name('feedback.delete');
 
     Route::get('/items', [StaffController::class, 'viewItems'])->name('items.view');
+
+    // AR Consultations
+    Route::get('/ar-consultations',                [ArConsultationController::class, 'staffIndex'])->name('ar.index');
+    Route::post('/ar-consultations/{id}/process',  [ArConsultationController::class, 'staffProcess'])->middleware('throttle:5,1')->name('ar.process');
+
+});
+Route::middleware([AuthMiddleware::class, RoleMiddleware::class . ':0'])
+    ->prefix('admin')->name('admin.')->group(function () {
+    // AR Consultations
+    Route::get('/ar-consultations',          [ArConsultationController::class, 'adminIndex'])->name('ar.index');
+    Route::post('/ar-consultations/feature', [ArConsultationController::class, 'adminToggleFeature'])->name('ar.feature');
+    Route::delete('/ar-consultations/{id}',  [ArConsultationController::class, 'adminDelete'])->name('ar.delete');
 });

@@ -5,7 +5,7 @@
 
 <div class="flex items-center justify-between mb-8">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin</p>
+        <p class="subtle-label mb-1">Admin</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Inventory</h1>
     </div>
     <div class="flex items-center gap-3">
@@ -50,8 +50,8 @@
     @endif
 </form>
 
-<div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
-    <div class="overflow-x-auto">
+<div class="glass-panel overflow-hidden">
+    <div class="overflow-x-auto rounded-2xl">
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-stone-100 bg-stone-50/60">
@@ -85,7 +85,7 @@
                         <p class="text-xs text-stone-400 mt-0.5">{{ $item->category->Item_Cat_name ?? '—' }}</p>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="font-['Cormorant_Garamond'] text-lg font-semibold text-stone-800">₹{{ number_format($item->Item_price) }}</span>
+                        <span class="font-['Cormorant_Garamond'] text-lg font-semibold text-stone-800">KSh {{ number_format($item->Item_price) }}</span>
                     </td>
                     <td class="px-6 py-4">
                         <span class="text-sm font-medium {{ $item->Item_stock <= 5 ? 'text-red-500' : 'text-emerald-600' }}">

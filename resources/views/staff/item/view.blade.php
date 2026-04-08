@@ -4,12 +4,12 @@
 @section('content')
 
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Inventory</p>
+    <p class="subtle-label mb-1">Inventory</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Products</h1>
 </div>
 
 @if($items->isEmpty())
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm px-8 py-20 text-center">
+    <div class="glass-panel px-8 py-20 text-center">
         <svg class="w-12 h-12 text-stone-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/>
         </svg>
@@ -18,7 +18,7 @@
 @else
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         @foreach($items as $item)
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow group">
+        <div class="glass-panel overflow-hidden hover:shadow-md transition-shadow group">
             {{-- Image placeholder --}}
             <div class="aspect-square bg-stone-50 flex items-center justify-center border-b border-stone-100">
                 @if($item->Item_image && $item->Item_image !== 'default.jpg')
@@ -38,7 +38,7 @@
 
                 <div class="flex items-center justify-between">
                     <span class="font-['Cormorant_Garamond'] text-2xl font-semibold text-amber-700">
-                        ₹{{ number_format($item->Item_price) }}
+                        KSh {{ number_format($item->Item_price) }}
                     </span>
                     <div class="text-right">
                         <p class="text-xs text-stone-400">In stock</p>

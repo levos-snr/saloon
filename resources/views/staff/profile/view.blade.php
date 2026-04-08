@@ -5,7 +5,7 @@
 
 <div class="mb-8 flex items-center justify-between">
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Account</p>
+        <p class="subtle-label mb-1">Account</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">My Profile</h1>
     </div>
     <a href="{{ route('staff.profile.edit') }}"
@@ -25,7 +25,7 @@
 
     {{-- Avatar & quick actions --}}
     <div class="space-y-4">
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 flex flex-col items-center text-center">
+        <div class="glass-panel p-6 flex flex-col items-center text-center">
             <div class="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center mb-4 ring-4 ring-amber-50">
                 @if($user->Image && $user->Image !== 'default.jpg')
                     <img src="{{ asset('storage/' . $user->Image) }}" alt="Profile"
@@ -47,7 +47,7 @@
             @endif
         </div>
 
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-5 space-y-2">
+        <div class="glass-panel p-5 space-y-2">
             <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Quick Actions</p>
             <a href="{{ route('staff.profile.edit') }}"
                class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-amber-50 transition-colors group">
@@ -68,7 +68,7 @@
 
     {{-- Personal details --}}
     <div class="lg:col-span-2 space-y-4">
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+        <div class="glass-panel overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-100">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Personal Information</h3>
             </div>
@@ -90,7 +90,7 @@
         </div>
 
         @if($user->staffDetails)
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+        <div class="glass-panel overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-100">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Professional Details</h3>
             </div>

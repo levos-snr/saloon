@@ -4,12 +4,12 @@
 @section('content')
 
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Leaves</p>
+    <p class="subtle-label mb-1">Leaves</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Apply for Leave</h1>
 </div>
 
 <div class="max-w-lg">
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+    <div class="glass-panel overflow-hidden">
         <div class="px-8 py-5 border-b border-stone-100">
             <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Leave Request</h3>
             <p class="text-xs text-stone-400 mt-1">Your request will be reviewed by the admin.</p>

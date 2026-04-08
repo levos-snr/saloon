@@ -4,12 +4,12 @@
 @section('content')
 
 <div class="mb-8">
-    <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Account</p>
+    <p class="subtle-label mb-1">Account</p>
     <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">Edit Profile</h1>
 </div>
 
 <div class="max-w-2xl">
-    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+    <div class="glass-panel overflow-hidden">
         <div class="px-8 py-5 border-b border-stone-100">
             <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Personal Information</h3>
             <p class="text-xs text-stone-400 mt-1">Update your name and contact details.</p>

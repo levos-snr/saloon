@@ -10,7 +10,7 @@
         </svg>
     </a>
     <div>
-        <p class="text-xs tracking-widest text-stone-400 uppercase mb-1">Admin › Staff</p>
+        <p class="subtle-label mb-1">Admin › Staff</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">{{ $member->F_name }} {{ $member->L_name }}</h1>
     </div>
 </div>
@@ -21,7 +21,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="space-y-4">
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 text-center">
+        <div class="glass-panel p-6 text-center">
             <div class="w-20 h-20 rounded-full bg-purple-100 flex items-center justify-center mx-auto mb-4 ring-4 ring-purple-50">
                 <span class="font-['Cormorant_Garamond'] text-3xl font-semibold text-purple-700">
                     {{ strtoupper(substr($member->F_name, 0, 1)) }}
@@ -48,21 +48,21 @@
         </div>
 
         <div class="grid grid-cols-3 gap-3">
-            <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-center">
+            <div class="glass-panel p-4 text-center">
                 <p class="font-['Cormorant_Garamond'] text-3xl font-semibold text-sky-700">{{ $appointmentCount }}</p>
                 <p class="text-xs text-stone-400 mt-1">Total</p>
             </div>
-            <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-center">
+            <div class="glass-panel p-4 text-center">
                 <p class="font-['Cormorant_Garamond'] text-3xl font-semibold text-emerald-700">{{ $completedCount }}</p>
                 <p class="text-xs text-stone-400 mt-1">Done</p>
             </div>
-            <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-center">
+            <div class="glass-panel p-4 text-center">
                 <p class="font-['Cormorant_Garamond'] text-3xl font-semibold text-amber-700">{{ $pendingLeaves }}</p>
                 <p class="text-xs text-stone-400 mt-1">Leaves</p>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-5 space-y-2">
+        <div class="glass-panel p-5 space-y-2">
             <a href="{{ route('admin.staff.edit', $member->Reg_id) }}"
                class="block w-full text-center text-sm font-medium bg-stone-900 hover:bg-stone-700 text-white py-2.5 rounded-xl transition-colors">
                 Edit Profile
@@ -78,7 +78,7 @@
     </div>
 
     <div class="lg:col-span-2 space-y-4">
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+        <div class="glass-panel overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-100">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Personal Information</h3>
             </div>
@@ -98,7 +98,7 @@
             </div>
         </div>
         @if($member->staffDetails)
-        <div class="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+        <div class="glass-panel overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-100">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Professional Details</h3>
             </div>

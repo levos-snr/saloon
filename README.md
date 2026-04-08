@@ -1,58 +1,166 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Salon Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A multi-role Laravel application for salon operations, customer bookings, product sales, billing, feedback, leave management, and AI-assisted AR consultations.
 
-## About Laravel
+## Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Backend: `PHP 8.3`, `Laravel 13`
+- Frontend: `Blade`, `Tailwind CSS`, `Alpine.js`, `Vite`
+- Database: MySQL-compatible relational database (configured via `.env`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Core User Roles
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Admin: full operational control (customers, staff, services, inventory, billing, approvals, insights).
+- Staff: appointment execution, leave/feedback management, AI processing workflows.
+- Customer: profile, booking, cart/checkout, purchases, bills, feedback, AI consultation features.
 
-## Learning Laravel
+## Feature Modules
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Authentication and role-based routing.
+- Appointment booking and status management.
+- Services, service categories, inventory, brands, and item categories.
+- Cart, checkout, purchases, and billing.
+- Feedback workflows for customer/staff/admin.
+- Leave request and approval pipeline.
+- AI modules:
+  - AR consultations
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Project Structure
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- `app/Http/Controllers`: request handling per role and module.
+- `app/Models`: Eloquent models and relationships.
+- `app/Services`: service-layer integrations (example: Gemini/AI service).
+- `database/migrations`: schema and table setup.
+- `resources/views`: Blade templates grouped by role (`admin`, `staff`, `customer`) and shared components/layouts.
+- `resources/css` and `resources/js`: Tailwind and frontend entry points.
+- `routes/web.php`: all public/auth/role route definitions.
 
-## Agentic Development
+## Local Setup
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1) Clone and install dependencies
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <your-repo-url>
+cd salon-management
+composer install
+npm install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2) Environment configuration
 
-## Contributing
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Update required values in `.env` (at minimum):
 
-## Code of Conduct
+- `APP_NAME`, `APP_URL`
+- `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
+- Mail, queue, and any third-party service keys used by your environment
+- AI provider key(s) if AR consultation features are enabled
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3) Database setup
 
-## Security Vulnerabilities
+```bash
+php artisan migrate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+If your team uses seeders, run:
 
-## License
+```bash
+php artisan db:seed
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 4) Run the app
+
+Development (all watchers):
+
+```bash
+composer run dev
+```
+
+Or run manually in separate terminals:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+Production frontend build:
+
+```bash
+npm run build
+```
+
+## Useful Commands
+
+- Run tests: `composer test` or `php artisan test`
+- Clear config cache: `php artisan config:clear`
+- Clear app caches: `php artisan optimize:clear`
+- Inspect routes: `php artisan route:list`
+
+## Routing Overview
+
+Route definitions live in `routes/web.php`:
+
+- Public: `/`, `/about`
+- Auth: `/login`, `/register`, `/logout`
+- Shared role dispatch: `/dashboard`
+- Role groups:
+  - `/admin/*`
+  - `/customer/*`
+  - `/staff/*`
+
+Access control uses custom middleware:
+
+- `AuthMiddleware`
+- `RoleMiddleware`
+
+## UI/UX Design Standards
+
+The project uses a soft-glass design system and responsive-first layout approach:
+
+- shared layout shell in `resources/views/layouts/app.blade.php`
+- shared navigation/footer in `resources/views/components`
+- reusable UI components in `resources/views/components/ui`
+- global visual tokens and utility classes in `resources/css/app.css`
+
+Theme support:
+
+- User-facing Light/Dark mode toggle is available in the navbar.
+- Theme preference is persisted in `localStorage`.
+- Dark mode is class-based (`darkMode: 'class'`) and rooted on `<html>`.
+
+Kenya localization:
+
+- `tbl_district` is seeded with all 47 Kenyan counties.
+- Registration UI uses county wording while preserving DB compatibility (`Dis_id` / `tbl_district`).
+
+Guidelines for new pages:
+
+- keep content centered via shared containers
+- prioritize mobile-first breakpoints
+- avoid horizontal overflow
+- use shared button/panel/header component styles before creating one-off patterns
+
+## Troubleshooting
+
+- Blank styles/scripts:
+  - run `npm install`
+  - run `npm run dev` (or `npm run build` for prod)
+- Migration failures:
+  - verify DB credentials in `.env`
+  - ensure DB server is running and accessible
+- Unauthorized role access:
+  - verify session role state and middleware assignments in `routes/web.php`
+- AI module not responding:
+  - confirm API key configuration in `.env`
+  - inspect app logs: `storage/logs/laravel.log`
+
+## Contribution Notes
+
+- Keep role boundaries explicit in controllers and routes.
+- Reuse shared Blade components for consistency.
+- Run tests and build assets before merging.
+- Update this README when adding modules, env variables, or onboarding steps.

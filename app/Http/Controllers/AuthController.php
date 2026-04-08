@@ -91,6 +91,8 @@ class AuthController extends Controller
             'house_name' => 'required|string|max:70',
             'city'       => 'required|string|max:20',
             'district'   => 'required|exists:tbl_district,Dis_id',
+        ], [], [
+            'district' => 'county',
         ]);
 
         $user = User::create([
