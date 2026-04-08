@@ -23,8 +23,10 @@ class User extends Authenticatable
         'Dis_id',
         'Mobile',
         'Email',
+        'DOB',
         'Image',
         'Status',
+        'last_seen_at',
     ];
 
     protected $hidden = [
@@ -37,6 +39,8 @@ class User extends Authenticatable
         return [
             'Email' => 'string',
             'Status' => 'integer',
+            'DOB' => 'date',
+            'last_seen_at' => 'datetime',
         ];
     }
 
@@ -89,5 +93,10 @@ class User extends Authenticatable
     public function arConsultationsAsStaff()
     {
         return $this->hasMany(ArConsultation::class, 'staff_reg_id', 'Reg_id');
+    }
+
+    public function beforeAfterGallery()
+    {
+        return $this->hasMany(BeforeAfterGallery::class, 'customer_reg_id', 'Reg_id');
     }
 }

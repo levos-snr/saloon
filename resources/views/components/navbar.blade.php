@@ -28,6 +28,13 @@
                     <span x-text="$store.theme.mode === 'dark' ? 'Light' : 'Dark'"></span>
                 </button>
                 @if (session('user_id'))
+                    <a href="{{ route((session('role') == 0 ? 'admin' : (session('role') == 1 ? 'customer' : 'staff')) . '.notifications.index') }}"
+                       class="relative rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-white/80 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white">
+                        Notifications
+                        @if(($notificationUnreadCount ?? 0) > 0)
+                            <span class="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">{{ $notificationUnreadCount }}</span>
+                        @endif
+                    </a>
                     @foreach ($links as $item)
                         <a href="{{ route($item['route']) }}" class="rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-white/80 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white">
                             {{ $item['label'] }}
@@ -58,6 +65,10 @@
             </button>
             @if (session('user_id'))
                 <p class="rounded-lg bg-white/60 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ session('name') }} · {{ session('role_name') }}</p>
+                <a href="{{ route((session('role') == 0 ? 'admin' : (session('role') == 1 ? 'customer' : 'staff')) . '.notifications.index') }}"
+                   class="block rounded-lg bg-white/40 px-3 py-2 text-sm text-slate-700 transition hover:bg-white/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                    Notifications @if(($notificationUnreadCount ?? 0) > 0) ({{ $notificationUnreadCount }}) @endif
+                </a>
                 @foreach ($links as $item)
                     <a href="{{ route($item['route']) }}" class="block rounded-lg bg-white/40 px-3 py-2 text-sm text-slate-700 transition hover:bg-white/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
                         {{ $item['label'] }}

@@ -57,6 +57,7 @@ class AuthController extends Controller
         }
 
         // Store session
+        $user->update(['last_seen_at' => now()]);
         session([
             'user_id'   => $user->Reg_id,
             'email'     => $user->Email,
@@ -88,6 +89,7 @@ class AuthController extends Controller
             'password'   => 'required|string|min:6|confirmed',
             'mobile'     => 'required|string|max:15',
             'gender'     => 'required|in:Male,Female',
+            'dob'        => 'nullable|date|before:today',
             'house_name' => 'required|string|max:70',
             'city'       => 'required|string|max:20',
             'district'   => 'required|exists:tbl_district,Dis_id',
@@ -101,6 +103,7 @@ class AuthController extends Controller
             'Email'      => $request->email,
             'Mobile'     => $request->mobile,
             'Gender'     => $request->gender,
+            'DOB'        => $request->dob,
             'House_name' => $request->house_name,
             'City'       => $request->city,
             'Dis_id'     => $request->district,

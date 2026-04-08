@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\ArConsultationController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 
@@ -35,6 +36,9 @@ Route::middleware([AuthMiddleware::class, RoleMiddleware::class . ':0'])
     ->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/home', [AdminController::class, 'home'])->name('home');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 
     // Customers
     Route::get('/customers',                  [AdminController::class, 'viewCustomers'])->name('customers.view');
@@ -122,7 +126,12 @@ Route::middleware([AuthMiddleware::class, RoleMiddleware::class . ':1'])
     ->prefix('customer')->name('customer.')->group(function () {
 
     Route::get('/home',            [CustomerController::class, 'home'])->name('home');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::get('/profile',         [CustomerController::class, 'viewProfile'])->name('profile.view');
+    Route::get('/profile/gallery', [CustomerController::class, 'viewGallery'])->name('profile.gallery');
+    Route::post('/offers/{id}/redeem', [CustomerController::class, 'redeemOffer'])->name('offers.redeem');
     Route::get('/profile/edit',    [CustomerController::class, 'editProfileForm'])->name('profile.edit');
     Route::put('/profile',         [CustomerController::class, 'updateProfile'])->name('profile.update');
     Route::get('/change-password', [CustomerController::class, 'changePasswordForm'])->name('password.form');
@@ -166,6 +175,9 @@ Route::middleware([AuthMiddleware::class, RoleMiddleware::class . ':2'])
     ->prefix('staff')->name('staff.')->group(function () {
 
     Route::get('/home',            [StaffController::class, 'home'])->name('home');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::get('/profile',         [StaffController::class, 'viewProfile'])->name('profile.view');
     Route::get('/profile/edit',    [StaffController::class, 'editProfileForm'])->name('profile.edit');
     Route::put('/profile',         [StaffController::class, 'updateProfile'])->name('profile.update');
@@ -174,6 +186,7 @@ Route::middleware([AuthMiddleware::class, RoleMiddleware::class . ':2'])
 
     Route::get('/appointments',              [StaffController::class, 'viewAppointments'])->name('appointments.view');
     Route::put('/appointments/{id}/status',  [StaffController::class, 'updateAppointmentStatus'])->name('appointments.status');
+    Route::post('/appointments/{id}/transformations', [StaffController::class, 'storeTransformation'])->name('appointments.transformations.store');
 
     Route::get('/services', [StaffController::class, 'viewServices'])->name('services.view');
 

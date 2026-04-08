@@ -69,6 +69,13 @@
             </div>
 
             <div>
+                <label for="dob" class="subtle-label mb-2 block">Date of Birth (optional)</label>
+                <input type="date" id="dob" name="dob" value="{{ old('dob') }}"
+                    class="w-full rounded-xl border border-white/70 bg-white/70 px-4 py-3 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 @error('dob') border-red-400 @enderror">
+                @error('dob') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
                 <label for="house_name" class="subtle-label mb-2 block">House Name</label>
                 <input type="text" id="house_name" name="house_name" value="{{ old('house_name') }}" required
                     class="w-full rounded-xl border border-white/70 bg-white/70 px-4 py-3 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 @error('house_name') border-red-400 @enderror">

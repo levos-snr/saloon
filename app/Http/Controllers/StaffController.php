@@ -11,6 +11,7 @@ use App\Models\Leave;
 use App\Models\Feedback;
 use App\Models\Item;
 use App\Models\Login;
+use App\Models\BeforeAfterGallery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -118,7 +119,61 @@ class StaffController extends Controller
 
         $appointment->update(['Status' => $request->status]);
 
+        $statusLabel = [1 => 'Pending', 2 => 'Confirmed', 3 => 'Completed', 4 => 'Cancelled', 5 => 'No Show'][$request->status] ?? 'Updated';
+        app(\App\Services\NotificationService::class)->notify(
+            (int) $appointment->Reg_no,
+            'Appointment status updated',
+            'Your appointment status is now: ' . $statusLabel . '.',
+            'appointment',
+            route('customer.appointments.view')
+        );
+
         return redirect()->back()->with('success', 'Appointment status updated.');
+    }
+
+    public function storeTransformation(Request $request, $id)
+    {
+        $appointment = Appointment::findOrFail($id);
+
+        if ((int) $appointment->Staff_id !== (int) session('user_id')) {
+            return redirect()->back()->with('error', 'Unauthorized action.');
+        }
+
+        if ((int) $appointment->Status !== 3) {
+            return redirect()->back()->with('error', 'Only completed appointments can be added to gallery.');
+        }
+
+        $request->validate([
+            'before_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'after_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'visibility' => 'required|in:private,customer_only,showcase',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $beforePath = $request->file('before_image')->store('transformations/before', 'public');
+        $afterPath = $request->file('after_image')->store('transformations/after', 'public');
+
+        BeforeAfterGallery::create([
+            'customer_reg_id' => $appointment->Reg_no,
+            'staff_reg_id' => session('user_id'),
+            'appointment_id' => $appointment->App_id,
+            'service_subcategory_id' => $appointment->ser_cat_id,
+            'before_image_path' => $beforePath,
+            'after_image_path' => $afterPath,
+            'visibility' => $request->visibility,
+            'notes' => $request->notes,
+            'captured_at' => now(),
+        ]);
+
+        app(\App\Services\NotificationService::class)->notify(
+            (int) $appointment->Reg_no,
+            'New before/after transformation',
+            'Your stylist uploaded a new transformation to your gallery.',
+            'gallery',
+            route('customer.profile.gallery')
+        );
+
+        return redirect()->back()->with('success', 'Transformation saved to customer gallery.');
     }
 
     // ─── Services ─────────────────────────────────────────────────────────────

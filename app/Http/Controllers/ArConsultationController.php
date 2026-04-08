@@ -4,6 +4,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ArConsultation;
+use App\Models\Appointment;
+use App\Models\Purchase;
+use App\Models\User;
 use App\Models\ServiceSubcategory;
 use App\Services\GeminiService;
 use Illuminate\Http\Request;
@@ -41,6 +44,9 @@ class ArConsultationController extends Controller
             'reference_image'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
             'service_subcategory_id' => 'nullable|exists:tbl_category,ser_cat_id',
             'prompt'                 => 'required|string|min:10|max:500',
+            'skin_tone'              => 'nullable|string|max:40',
+            'preferred_style_notes'  => 'nullable|string|max:500',
+            'trending_style'         => 'nullable|boolean',
         ], [
             'before_image.required' => 'Please upload a photo of yourself.',
             'before_image.max'      => 'Your photo must be under 3 MB.',
@@ -60,6 +66,9 @@ class ArConsultationController extends Controller
             'before_image_path'      => $beforePath,
             'reference_image_path'   => $referencePath,
             'prompt'                 => $request->prompt,
+            'skin_tone'              => $request->skin_tone,
+            'preferred_style_notes'  => $request->preferred_style_notes,
+            'trending_style'         => $request->boolean('trending_style'),
             'status'                 => 'pending',
         ]);
 
@@ -238,14 +247,7 @@ class ArConsultationController extends Controller
         $serviceName  = optional($consultation->serviceSubcategory)->ser_cat_name ?? 'general styling';
         $hasReference = !empty($consultation->reference_image_path);
 
-        $contextPrompt = sprintf(
-            'Service: %s. Customer goal: "%s". %s',
-            $serviceName,
-            $consultation->prompt,
-            $hasReference
-                ? 'A reference/inspiration photo was provided — factor it into the recommendation.'
-                : 'No reference photo provided.'
-        );
+        $contextPrompt = $this->buildContextPrompt($consultation, $serviceName, $hasReference);
 
         $package = $gemini->generateArPackage(
             $contextPrompt,
@@ -286,6 +288,14 @@ class ArConsultationController extends Controller
             'status'            => 'completed',
             'error_message'     => null,
         ]);
+
+        app(\App\Services\NotificationService::class)->notify(
+            (int) $consultation->customer_reg_id,
+            'AR consultation ready',
+            'Your AI style consultation is complete and ready to view.',
+            'ar',
+            route('customer.ar.index')
+        );
     }
 
     private function arEnabled(): bool
@@ -300,5 +310,45 @@ class ArConsultationController extends Controller
             'image/webp' => 'webp',
             default      => 'jpg',
         };
+    }
+
+    private function buildContextPrompt(ArConsultation $consultation, string $serviceName, bool $hasReference): string
+    {
+        $customer = User::with('district')->find($consultation->customer_reg_id);
+
+        $recentAppointments = Appointment::where('Reg_no', $consultation->customer_reg_id)
+            ->with('serviceSubcategory')
+            ->orderByDesc('Date')
+            ->limit(5)
+            ->get()
+            ->map(fn ($a) => ($a->serviceSubcategory->ser_cat_name ?? 'Unknown') . ' on ' . $a->Date)
+            ->implode('; ');
+
+        $totalSpend = Purchase::where('Reg_id', $consultation->customer_reg_id)->sum('Total');
+        $recentArGoals = ArConsultation::where('customer_reg_id', $consultation->customer_reg_id)
+            ->where('Ar_id', '!=', $consultation->Ar_id)
+            ->orderByDesc('created_at')
+            ->limit(3)
+            ->pluck('prompt')
+            ->implode(' | ');
+
+        return sprintf(
+            "Profile-first recommendation.\nCustomer profile: %s, gender: %s, city: %s, county: %s.\nService focus: %s.\nCustomer goal: \"%s\".\nSkin tone: %s.\nPreferred notes: %s.\nTrending styles requested: %s.\nRecent services history: %s.\nPrevious AR requests: %s.\nTotal historical spend: %.2f.\n%s",
+            trim(($customer->F_name ?? 'Customer') . ' ' . ($customer->L_name ?? '')),
+            $customer->Gender ?? 'unknown',
+            $customer->City ?? 'unknown',
+            $customer->district->Dis_name ?? 'unknown',
+            $serviceName,
+            $consultation->prompt,
+            $consultation->skin_tone ?? 'not provided',
+            $consultation->preferred_style_notes ?? 'none',
+            $consultation->trending_style ? 'yes' : 'no',
+            $recentAppointments ?: 'none',
+            $recentArGoals ?: 'none',
+            (float) $totalSpend,
+            $hasReference
+                ? 'A reference/inspiration photo was provided — factor it into the recommendation.'
+                : 'No reference photo provided; infer style from profile and history first.'
+        );
     }
 }

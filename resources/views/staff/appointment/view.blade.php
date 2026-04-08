@@ -83,7 +83,25 @@ $statusMap = [
                                 @endforeach
                             </div>
                             @else
-                                <span class="text-xs text-stone-300">—</span>
+                                @if((int)$appt->Status === 3)
+                                    <details class="text-left inline-block">
+                                        <summary class="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-emerald-200 text-emerald-700 hover:bg-emerald-50">Add Transformation</summary>
+                                        <form method="POST" action="{{ route('staff.appointments.transformations.store', $appt->App_id) }}" enctype="multipart/form-data" class="mt-2 p-3 bg-white border border-stone-200 rounded-lg space-y-2 w-72">
+                                            @csrf
+                                            <input type="file" name="before_image" required class="text-xs w-full">
+                                            <input type="file" name="after_image" required class="text-xs w-full">
+                                            <select name="visibility" class="w-full text-xs border border-stone-200 rounded-lg px-2 py-1.5">
+                                                <option value="customer_only">Customer only</option>
+                                                <option value="showcase">Showcase</option>
+                                                <option value="private">Private</option>
+                                            </select>
+                                            <textarea name="notes" rows="2" class="w-full text-xs border border-stone-200 rounded-lg px-2 py-1.5" placeholder="Optional notes"></textarea>
+                                            <button class="w-full text-xs px-3 py-2 rounded-lg bg-stone-900 text-white">Save</button>
+                                        </form>
+                                    </details>
+                                @else
+                                    <span class="text-xs text-stone-300">—</span>
+                                @endif
                             @endif
                         </td>
                     </tr>

@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\Storage;
  * Text recommendations  → gemini-2.5-flash    (FREE tier ✓)
  * Style inspiration img → Pollinations.AI      (FREE, no API key needed ✓)
  *
- * NOTE on Gemini image models:
- *   gemini-2.5-flash-image and gemini-3.1-flash-image both have limit:0
- *   on the free tier — they require a paid Google AI plan.
- *   Pollinations.AI is used as a free alternative for visual output.
+ * FIX: Gemini now extracts a CUSTOMER_PROFILE (gender, age, skin tone, current hair)
+ * from the uploaded photo. This profile is injected into the Pollinations prompt so
+ * the generated image actually matches the customer — a male customer gets a male
+ * portrait, the correct skin tone is preserved, etc.
  */
 class GeminiService
 {
@@ -53,12 +53,13 @@ class GeminiService
      *
      * Returns:
      *   [
-     *     'insight'         => string,       // full recommendation text
-     *     'banner_svg'      => string,       // SVG card (always built as fallback)
-     *     'result_image'    => string|null,  // raw image bytes
-     *     'result_mime'     => string,       // 'image/jpeg' or 'image/png'
-     *     'image_generated' => bool,
-     *     'image_source'    => string,       // 'pollinations' or 'svg'
+     *     'insight'          => string,       // full recommendation text
+     *     'banner_svg'       => string,       // SVG card fallback
+     *     'result_image'     => string|null,  // raw image bytes
+     *     'result_mime'      => string,       // 'image/jpeg' or 'image/png'
+     *     'image_generated'  => bool,
+     *     'image_source'     => string,       // 'pollinations' or 'svg'
+     *     'customer_profile' => string,       // extracted profile summary
      *   ]
      */
     public function generateArPackage(
@@ -66,30 +67,36 @@ class GeminiService
         ?string $imagePath    = null,
         ?string $refImagePath = null
     ): array {
-        // ── Step 1: Text recommendations via gemini-2.5-flash (FREE) ─
-        $insight   = '';
-        $keywords  = ['Natural', 'Elegant', 'Modern', 'Professional'];
-        $styleDesc = $prompt;
+        // ── Step 1: Text recommendations + customer profile extraction ─
+        $insight         = '';
+        $keywords        = ['Natural', 'Elegant', 'Modern', 'Professional'];
+        $styleDesc       = $prompt;
+        $customerProfile = '';
 
         try {
             $raw     = $this->callTextModelForAr($prompt, $imagePath, $refImagePath);
             $parsed  = $this->parseArResponse($raw);
-            $insight   = $parsed['insight'];
-            $keywords  = $parsed['keywords'];
-            $styleDesc = $parsed['style_desc'] ?? $prompt;
+            $insight         = $parsed['insight'];
+            $keywords        = $parsed['keywords'];
+            $styleDesc       = $parsed['style_desc'] ?? $prompt;
+            $customerProfile = $parsed['customer_profile'] ?? '';
         } catch (\Throwable $e) {
             Log::warning('Gemini text insight failed', ['error' => $e->getMessage()]);
             $insight = 'AI style recommendation temporarily unavailable. Please retry.';
         }
 
-        // ── Step 2: Style inspiration image via Pollinations.AI (FREE) ─
+        // ── Step 2: Style inspiration image via Pollinations.AI ─
         $imageResult    = null;
         $resultMime     = 'image/jpeg';
         $imageGenerated = false;
         $imageSource    = 'svg';
 
         try {
-            [$imageResult, $resultMime] = $this->generatePollinationsImage($styleDesc, $keywords);
+            [$imageResult, $resultMime] = $this->generatePollinationsImage(
+                $styleDesc,
+                $keywords,
+                $customerProfile
+            );
             $imageGenerated = ($imageResult !== null && strlen($imageResult) > 10000);
             $imageSource    = $imageGenerated ? 'pollinations' : 'svg';
         } catch (\Throwable $e) {
@@ -103,6 +110,7 @@ class GeminiService
             'result_mime'     => $resultMime,
             'image_generated' => $imageGenerated,
             'image_source'    => $imageSource,
+            'customer_profile'=> $customerProfile,
         ];
     }
 
@@ -111,41 +119,72 @@ class GeminiService
     // ─────────────────────────────────────────────────────────────────
 
     /**
-     * Calls Pollinations.AI to generate a photorealistic salon portrait
-     * showing the requested hairstyle/colour as an inspiration reference.
+     * Generates a style inspiration image using Pollinations.AI.
+     *
+     * KEY FIX: $customerProfile (extracted by Gemini from the uploaded photo)
+     * is embedded in the prompt so the image matches the actual customer's
+     * gender, age range, skin tone, and hair characteristics.
      *
      * @return array{0: string, 1: string}  [bytes, mimeType]
      */
-    private function generatePollinationsImage(string $styleDesc, array $keywords): array
-    {
+    private function generatePollinationsImage(
+        string $styleDesc,
+        array  $keywords,
+        string $customerProfile = ''
+    ): array {
+        // ── Parse gender from Gemini's extracted profile ──────────────
+        $genderPhrase = $this->extractGenderPhrase($customerProfile);
+        $agePhrase    = $this->extractAgePhrase($customerProfile);
+        $skinPhrase   = $this->extractSkinPhrase($customerProfile);
+
         $kwStr = implode(', ', array_slice($keywords, 0, 4));
 
-        $imagePrompt = sprintf(
-            'Professional salon photography, photorealistic portrait, '
-            . 'beautiful hairstyle transformation, %s, %s, '
-            . 'studio lighting, high quality, sharp focus, '
-            . 'fashion magazine portrait, 85mm lens bokeh background, '
-            . 'salon after photo',
-            $styleDesc,
-            $kwStr
-        );
+        // ── Build a prompt that describes the SPECIFIC customer ────────
+        // This is the core fix: we no longer generate a generic "salon portrait"
+        // but rather a portrait of someone matching the actual customer's features.
+        if (!empty($customerProfile)) {
+            $imagePrompt = sprintf(
+                'Professional salon portrait photography, photorealistic, %s%s%s, '
+                . 'after hairstyle transformation: %s, '
+                . '%s, studio lighting, sharp focus, 85mm lens shallow depth of field, '
+                . 'high-end salon after photo, magazine quality',
+                $genderPhrase ? $genderPhrase . ', ' : '',
+                $agePhrase    ? $agePhrase . ', '    : '',
+                $skinPhrase   ? $skinPhrase          : '',
+                $styleDesc,
+                $kwStr
+            );
+        } else {
+            // Fallback when no photo was provided — still better than before
+            $imagePrompt = sprintf(
+                'Professional salon photography, photorealistic portrait, '
+                . 'beautiful hairstyle transformation result, %s, %s, '
+                . 'studio lighting, high quality, sharp focus, '
+                . 'fashion magazine portrait, 85mm lens bokeh background, '
+                . 'salon after photo',
+                $styleDesc,
+                $kwStr
+            );
+        }
 
         $encodedPrompt = rawurlencode($imagePrompt);
         $seed = rand(1, 99999);
 
-        // flux model gives best photorealistic results on Pollinations
+        // flux-realism gives the best photorealistic human portraits
         $url = sprintf(
-            '%s/%s?width=768&height=768&nologo=true&model=flux&enhance=true&seed=%d',
+            '%s/%s?width=768&height=768&nologo=true&model=flux-realism&enhance=true&seed=%d',
             self::POLLINATIONS_BASE,
             $encodedPrompt,
             $seed
         );
 
-        Log::info('Calling Pollinations.AI', [
-            'prompt_preview' => substr($imagePrompt, 0, 100),
+        Log::info('Calling Pollinations.AI with customer-aware prompt', [
+            'gender'         => $genderPhrase,
+            'profile_used'   => !empty($customerProfile),
+            'prompt_preview' => mb_substr($imagePrompt, 0, 150),
         ]);
 
-        $response = Http::timeout(50)
+        $response = Http::timeout(60)
             ->withHeaders([
                 'User-Agent' => 'SalonAR/1.0',
                 'Accept'     => 'image/jpeg,image/png,image/*',
@@ -158,7 +197,10 @@ class GeminiService
             $mime = str_contains($ct, 'png') ? 'image/png' : 'image/jpeg';
 
             if (strlen($body) > 10000) {
-                Log::info('Pollinations.AI success', ['bytes' => strlen($body)]);
+                Log::info('Pollinations.AI success', [
+                    'bytes'   => strlen($body),
+                    'gender'  => $genderPhrase ?: 'unknown',
+                ]);
                 return [$body, $mime];
             }
 
@@ -168,6 +210,101 @@ class GeminiService
         }
 
         throw new \RuntimeException('Pollinations.AI did not return a valid image.');
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // Profile extraction helpers
+    // ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Extract a gender phrase suitable for an image prompt.
+     * Returns e.g. "man" / "woman" / "" (unknown)
+     */
+    private function extractGenderPhrase(string $profile): string
+    {
+        if (empty($profile)) return '';
+
+        $p = strtolower($profile);
+
+        // Explicit markers
+        if (preg_match('/\b(male|man|boy|gentleman|he\/him)\b/', $p)) {
+            return 'man';
+        }
+        if (preg_match('/\b(female|woman|girl|lady|she\/her)\b/', $p)) {
+            return 'woman';
+        }
+        if (preg_match('/\b(non.?binary|non binary|they\/them|genderqueer)\b/', $p)) {
+            return 'person';
+        }
+
+        return '';
+    }
+
+    /**
+     * Extract an approximate age phrase, e.g. "in their late 20s"
+     */
+    private function extractAgePhrase(string $profile): string
+    {
+        if (empty($profile)) return '';
+
+        // Match "25-35", "20s", "early 30s", "mid 40s", etc.
+        if (preg_match('/(\d{2})\s*[-–]\s*(\d{2})/', $profile, $m)) {
+            $mid = (int)(((int)$m[1] + (int)$m[2]) / 2);
+            if ($mid < 25)       return 'young adult in their early 20s';
+            elseif ($mid < 35)   return 'adult in their late 20s to early 30s';
+            elseif ($mid < 45)   return 'adult in their 30s to early 40s';
+            elseif ($mid < 55)   return 'adult in their mid 40s to 50s';
+            else                 return 'adult in their 50s or older';
+        }
+
+        if (preg_match('/\b(teen|teenager|adolescent|youth)\b/i', $profile)) {
+            return 'teenager';
+        }
+        if (preg_match('/\b(young adult|20s|twenties)\b/i', $profile)) {
+            return 'young adult';
+        }
+        if (preg_match('/\b(middle.aged|40s|50s|forties|fifties)\b/i', $profile)) {
+            return 'middle-aged adult';
+        }
+        if (preg_match('/\b(senior|elderly|60s|seventies|70s)\b/i', $profile)) {
+            return 'older adult';
+        }
+
+        return '';
+    }
+
+    /**
+     * Extract a skin-tone description suitable for an image prompt.
+     */
+    private function extractSkinPhrase(string $profile): string
+    {
+        if (empty($profile)) return '';
+
+        $p = strtolower($profile);
+
+        $tones = [
+            'very fair'     => 'very fair skin',
+            'fair'          => 'fair skin',
+            'light'         => 'light skin',
+            'pale'          => 'pale skin',
+            'medium'        => 'medium skin tone',
+            'olive'         => 'olive skin tone',
+            'tan'           => 'tan skin',
+            'warm'          => 'warm skin tone',
+            'brown'         => 'brown skin',
+            'dark brown'    => 'dark brown skin',
+            'deep'          => 'deep skin tone',
+            'dark'          => 'dark skin tone',
+            'ebony'         => 'dark skin',
+        ];
+
+        foreach ($tones as $needle => $phrase) {
+            if (str_contains($p, $needle)) {
+                return $phrase;
+            }
+        }
+
+        return '';
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -183,7 +320,7 @@ class GeminiService
 
         if ($imagePath && Storage::disk('public')->exists($imagePath)) {
             $parts[] = $this->imagePartFromPath($imagePath);
-            $parts[] = ['text' => 'This is the customer\'s current hair photo.'];
+            $parts[] = ['text' => 'This is the customer\'s current photo (before).'];
         }
 
         if ($refImagePath && Storage::disk('public')->exists($refImagePath)) {
@@ -203,11 +340,11 @@ You are a professional salon stylist providing a thorough virtual consultation.
 
 Customer's request: "{$customerPrompt}"
 
-Analyse the customer's current hair (colour, length, texture, condition) from the photo if provided, then give specific, actionable advice.
+Carefully analyse the customer's photo (if provided) and respond with EXACTLY this format — no extra text before or after:
 
-Respond with EXACTLY this format — no extra text before or after:
+CUSTOMER_PROFILE: [Describe the person you see: their apparent gender (male/female/non-binary), estimated age range (e.g. 25-35), current hair colour and length, skin tone description, and any features relevant to styling. If no photo provided, write "no photo provided".]
 
-STYLE_DESCRIPTION: [One sentence describing the TARGET hairstyle for photo generation, e.g. "warm honey blonde balayage with beachy waves, shoulder length, soft layers"]
+STYLE_DESCRIPTION: [One precise sentence describing the TARGET hairstyle for THIS SPECIFIC PERSON. You MUST include their gender and skin tone so the image matches. Example for a male customer: "modern fade haircut with a textured top for a man in his 30s with medium skin tone". Example for a female: "warm honey blonde balayage with soft waves for a woman in her late 20s with fair skin".]
 
 INSIGHT:
 • [Current hair assessment: specific observations about colour, condition, length, texture]
@@ -240,7 +377,7 @@ PROMPT;
             ],
             'generationConfig' => [
                 'temperature'     => 0.70,
-                'maxOutputTokens' => 1500,
+                'maxOutputTokens' => 1800,
                 'topP'            => 0.9,
             ],
             'safetySettings' => [
@@ -274,7 +411,7 @@ PROMPT;
                 $status = $response->status();
                 if ($status === 429 && $attempt < $this->retries) {
                     $delay = $this->retryDelayMs * 1000 * (2 ** $attempt);
-                    Log::info("Gemini 429, retrying in " . ($delay / 1000) . "ms");
+                    Log::info('Gemini 429, retrying in ' . ($delay / 1000) . 'ms');
                     usleep($delay);
                     continue;
                 }
@@ -303,11 +440,17 @@ PROMPT;
 
     private function parseArResponse(string $raw): array
     {
-        $insight   = $raw;
-        $keywords  = ['Natural', 'Elegant', 'Modern', 'Professional'];
-        $styleDesc = '';
+        $insight         = $raw;
+        $keywords        = ['Natural', 'Elegant', 'Modern', 'Professional'];
+        $styleDesc       = '';
+        $customerProfile = '';
 
-        if (preg_match('/STYLE_DESCRIPTION:\s*(.+?)(?:\n|(?=INSIGHT:))/si', $raw, $m)) {
+        // Extract CUSTOMER_PROFILE (new field — core of the gender fix)
+        if (preg_match('/CUSTOMER_PROFILE:\s*(.+?)(?:\n|(?=STYLE_DESCRIPTION:|INSIGHT:))/si', $raw, $m)) {
+            $customerProfile = trim($m[1]);
+        }
+
+        if (preg_match('/STYLE_DESCRIPTION:\s*(.+?)(?:\n|(?=INSIGHT:|CUSTOMER_PROFILE:))/si', $raw, $m)) {
             $styleDesc = trim($m[1]);
         }
 
@@ -323,9 +466,10 @@ PROMPT;
         }
 
         return [
-            'insight'    => $insight,
-            'keywords'   => $keywords,
-            'style_desc' => $styleDesc ?: $insight,
+            'insight'          => $insight,
+            'keywords'         => $keywords,
+            'style_desc'       => $styleDesc ?: $insight,
+            'customer_profile' => $customerProfile,
         ];
     }
 
@@ -373,15 +517,15 @@ PROMPT;
             }
         }
 
-        $bullets  = array_slice($bullets, 0, 7);
-        $kwText   = htmlspecialchars(
+        $bullets = array_slice($bullets, 0, 7);
+        $kwText  = htmlspecialchars(
             implode('  ·  ', array_slice($keywords, 0, 5)),
             ENT_XML1 | ENT_QUOTES, 'UTF-8'
         );
 
-        $lineH        = 20;
-        $currentY     = 215;
-        $bulletSvg    = '';
+        $lineH     = 20;
+        $currentY  = 215;
+        $bulletSvg = '';
 
         foreach ($bullets as $lines) {
             $bulletSvg .= sprintf('<circle cx="36" cy="%d" r="3.5" fill="#d97706"/>', $currentY - 5);
@@ -395,16 +539,16 @@ PROMPT;
             $currentY += 10;
         }
 
-        $svgH    = max(380, $currentY + 65);
-        $divY    = $svgH - 48;
-        $swY     = $svgH - 30;
-        $footY   = $svgH - 10;
-        $swSvg   = '';
-        $swX     = 32;
+        $svgH  = max(380, $currentY + 65);
+        $divY  = $svgH - 48;
+        $swY   = $svgH - 30;
+        $footY = $svgH - 10;
+        $swSvg = '';
+        $swX   = 32;
 
-        foreach (['#78350f','#92400e','#b45309','#d97706','#f59e0b','#fcd34d'] as $c) {
+        foreach (['#78350f', '#92400e', '#b45309', '#d97706', '#f59e0b', '#fcd34d'] as $c) {
             $swSvg .= sprintf('<rect x="%d" y="%d" width="22" height="10" rx="3" fill="%s"/>', $swX, $swY, $c);
-            $swX += 28;
+            $swX   += 28;
         }
 
         return <<<SVG
@@ -431,11 +575,16 @@ SVG;
     {
         if (mb_strlen($text) <= $max) return [$text];
         $words = explode(' ', $text);
-        $lines = []; $cur = '';
+        $lines = [];
+        $cur   = '';
         foreach ($words as $w) {
             $t = $cur === '' ? $w : "$cur $w";
-            if (mb_strlen($t) > $max) { if ($cur !== '') $lines[] = $cur; $cur = $w; }
-            else $cur = $t;
+            if (mb_strlen($t) > $max) {
+                if ($cur !== '') $lines[] = $cur;
+                $cur = $w;
+            } else {
+                $cur = $t;
+            }
         }
         if ($cur !== '') $lines[] = $cur;
         return $lines ?: [$text];

@@ -8,13 +8,16 @@
         <p class="subtle-label mb-1">Account</p>
         <h1 class="font-['Cormorant_Garamond'] text-4xl font-semibold">My Profile</h1>
     </div>
-    <a href="{{ route('customer.profile.edit') }}"
-       class="inline-flex items-center gap-2 bg-stone-900 hover:bg-stone-700 text-white text-xs font-medium px-5 py-2.5 rounded-lg transition-colors">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.828a4 4 0 01-1.414.828l-3 1 1-3a4 4 0 01.828-1.414z"/>
-        </svg>
-        Edit Profile
-    </a>
+    <div class="flex items-center gap-2">
+        <a href="{{ route('customer.profile.gallery') }}" class="secondary-btn text-xs px-4 py-2">Before & After Gallery</a>
+        <a href="{{ route('customer.profile.edit') }}"
+           class="inline-flex items-center gap-2 bg-stone-900 hover:bg-stone-700 text-white text-xs font-medium px-5 py-2.5 rounded-lg transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.828a4 4 0 01-1.414.828l-3 1 1-3a4 4 0 01.828-1.414z"/>
+            </svg>
+            Edit Profile
+        </a>
+    </div>
 </div>
 
 @if(session('success'))
@@ -68,7 +71,7 @@
                     ['label' => 'Gender',        'value' => $user->Gender],
                     ['label' => 'City',          'value' => $user->City],
                     ['label' => 'House / Address','value' => $user->House_name],
-                    ['label' => 'District',      'value' => $user->district->Dis_name ?? '—'],
+                    ['label' => 'County',        'value' => $user->district->Dis_name ?? '—'],
                 ];
             @endphp
 
@@ -91,6 +94,36 @@
                 </form>
             </p>
         </div>
+    </div>
+</div>
+
+<div class="mt-8 glass-panel overflow-hidden">
+    <div class="px-8 py-5 border-b border-stone-100">
+        <h3 class="font-['Cormorant_Garamond'] text-2xl font-semibold">Personalized Promotions</h3>
+    </div>
+    <div class="p-6">
+        @if(isset($offers) && $offers->count())
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach($offers as $offer)
+                    <div class="rounded-xl border border-stone-200 bg-white/70 p-4">
+                        <p class="text-xs text-stone-400 uppercase tracking-widest">{{ $offer->code }}</p>
+                        <p class="font-medium text-stone-800 mt-1">{{ $offer->title }}</p>
+                        <p class="text-sm text-stone-500 mt-1">{{ $offer->description }}</p>
+                        <div class="mt-3 flex items-center justify-between">
+                            <span class="text-xs text-stone-400">{{ $offer->status }}</span>
+                            @if(in_array($offer->status, ['generated', 'sent']))
+                                <form method="POST" action="{{ route('customer.offers.redeem', $offer->Offer_id) }}">
+                                    @csrf
+                                    <button class="primary-btn text-xs px-3 py-1.5">Redeem</button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <p class="text-sm text-stone-500">No active promotions yet.</p>
+        @endif
     </div>
 </div>
 @endsection

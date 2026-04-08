@@ -11,6 +11,8 @@ use App\Models\ItemCategory;
 use App\Models\Purchase;
 use App\Models\Bill;
 use App\Models\Feedback;
+use App\Models\Offer;
+use App\Models\BeforeAfterGallery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -23,13 +25,38 @@ class CustomerController extends Controller
             ->where('Date', '>=', now()->format('Y-m-d'))
             ->count();
         $totalPurchases = Purchase::where('Reg_id', $customerId)->sum('Total') ?? 0;
-        return view('customer.home', compact('upcomingAppointments', 'totalPurchases'));
+        $activeOffers = Offer::where('reg_id', $customerId)
+            ->whereIn('status', ['generated', 'sent'])
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>=', now());
+            })
+            ->orderByDesc('generated_at')
+            ->limit(3)
+            ->get();
+
+        return view('customer.home', compact('upcomingAppointments', 'totalPurchases', 'activeOffers'));
     }
 
     public function viewProfile()
     {
         $user = User::find(session('user_id'));
-        return view('customer.profile.view', compact('user'));
+        $offers = Offer::where('reg_id', session('user_id'))
+            ->orderByDesc('generated_at')
+            ->limit(6)
+            ->get();
+
+        return view('customer.profile.view', compact('user', 'offers'));
+    }
+
+    public function viewGallery()
+    {
+        $gallery = BeforeAfterGallery::where('customer_reg_id', session('user_id'))
+            ->with('staff', 'serviceSubcategory')
+            ->orderByDesc('captured_at')
+            ->orderByDesc('created_at')
+            ->paginate(12);
+
+        return view('customer.profile.gallery', compact('gallery'));
     }
 
     public function editProfileForm()
@@ -40,11 +67,17 @@ class CustomerController extends Controller
 
     public function updateProfile(Request $request)
     {
-        $request->validate(['fname' => 'required', 'lname' => 'required', 'mobile' => 'required']);
+        $request->validate([
+            'fname' => 'required',
+            'lname' => 'required',
+            'mobile' => 'required',
+            'dob' => 'nullable|date|before:today',
+        ]);
         User::find(session('user_id'))->update([
             'F_name' => $request->fname,
             'L_name' => $request->lname,
             'Mobile' => $request->mobile,
+            'DOB' => $request->dob,
         ]);
         return redirect()->route('customer.profile.view')->with('success', 'Profile updated');
     }
@@ -138,12 +171,27 @@ class CustomerController extends Controller
             'Status' => 1, // Pending
         ]);
 
+        app(\App\Services\NotificationService::class)->notify(
+            session('user_id'),
+            'Appointment booked',
+            'Your appointment was booked successfully and is now pending confirmation.',
+            'appointment',
+            route('customer.appointments.view')
+        );
+
         return redirect()->route('customer.appointments.view')->with('success', 'Appointment booked successfully');
     }
 
     public function cancelAppointment($id)
     {
         Appointment::find($id)->update(['Status' => 4]); // 4 = Cancelled
+        app(\App\Services\NotificationService::class)->notify(
+            session('user_id'),
+            'Appointment cancelled',
+            'Your appointment was cancelled.',
+            'appointment',
+            route('customer.appointments.view')
+        );
         return redirect()->back()->with('success', 'Appointment cancelled');
     }
 
@@ -217,7 +265,41 @@ class CustomerController extends Controller
         }
 
         session()->forget('cart');
+        app(\App\Services\NotificationService::class)->notify(
+            session('user_id'),
+            'Order placed',
+            'Your order has been placed and is awaiting processing.',
+            'order',
+            route('customer.purchases.view')
+        );
         return redirect()->route('customer.purchases.view')->with('success', 'Order placed successfully');
+    }
+
+    public function redeemOffer($id)
+    {
+        $offer = Offer::where('Offer_id', $id)
+            ->where('reg_id', session('user_id'))
+            ->firstOrFail();
+
+        if (in_array($offer->status, ['redeemed', 'expired'], true)) {
+            return redirect()->back()->with('error', 'Offer is no longer available.');
+        }
+
+        if ($offer->expires_at && now()->greaterThan($offer->expires_at)) {
+            $offer->update(['status' => 'expired']);
+            return redirect()->back()->with('error', 'Offer has expired.');
+        }
+
+        $offer->update(['status' => 'redeemed', 'redeemed_at' => now()]);
+        app(\App\Services\NotificationService::class)->notify(
+            session('user_id'),
+            'Offer redeemed',
+            'Your offer ' . $offer->code . ' has been redeemed successfully.',
+            'offer',
+            route('customer.profile.view')
+        );
+
+        return redirect()->back()->with('success', 'Offer redeemed successfully.');
     }
 
     public function viewPurchases()

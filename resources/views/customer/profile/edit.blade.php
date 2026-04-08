@@ -44,6 +44,12 @@
                        class="w-full border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-stone-800 focus:border-amber-400 focus:ring-0 outline-none transition-colors">
             </div>
 
+            <div>
+                <label class="block text-xs uppercase tracking-widest text-stone-400 mb-1.5">Date of Birth</label>
+                <input type="date" name="dob" value="{{ old('dob', optional($user->DOB)->format('Y-m-d')) }}"
+                       class="w-full border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-stone-800 focus:border-amber-400 focus:ring-0 outline-none transition-colors">
+            </div>
+
             <div class="pt-4 flex items-center gap-3">
                 <button type="submit"
                         class="bg-stone-900 hover:bg-stone-700 text-white text-sm font-medium px-6 py-2.5 rounded-xl transition-colors">
